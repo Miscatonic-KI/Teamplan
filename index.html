@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Dienstplan (Chef)</title>
+<meta name="claude:search" content="Dienstplan-App für einen kleinen Betrieb: Monatsplan mit frei definierbaren Schichten (Früh, Spät, Nacht, Zwischenschichten), Regelprüfung, Wünsche und Urlaub, Vergleich zweier Pläne und KI-Hilfe für einen Gegenvorschlag zum Plan des Chefs. Auch bekannt als Schichtplaner oder Personaleinsatzplan.">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--fg:#2a2d33;--mu:#6e7681;--card:#fff;--bd:#dfe2e7;--bad:#d04a4a;--ok:#2f8f5b;--ac:#4f6272;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:20px;margin:0 0 8px;font-weight:650}h3{font-size:15px;margin:14px 0 4px}
+button,select,input{font:inherit;color:var(--fg);background:#fff;border:1px solid var(--bd);border-radius:10px;padding:6px 11px}
+button{cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.05)}.tab.on,.mdb.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:8px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mu{color:var(--mu);font-size:13px}.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.gw{overflow:auto;max-width:100%;max-height:75vh}table{border-collapse:collapse}th,td{text-align:center}
+.pg{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px}
+.pg th,.pg td{border:none;font-size:14px;padding:6px 0;border-radius:6px;overflow:hidden}
+.pg th{font-size:13px;font-weight:600;background:var(--card)}
+.pg tr:first-child th{position:sticky;top:0;z-index:2}
+.pg th.dy{width:3.8em;text-align:left;padding-left:6px;white-space:nowrap;position:sticky;left:0;font-weight:500}
+.pg tr.we th.dy{background:#e4e7ec}.pg th:last-child,.pg td:last-child{width:2.6em}
+.pg td.c{height:36px;cursor:pointer;font-weight:700}
+.pg td.c:not([class*=" s"]){background:#eef0f3}.pg tr.we td.c:not([class*=" s"]){background:#e3e6ea}
+.pg td.cov{font-size:11px;font-weight:600;color:var(--mu)}td.fr{box-shadow:inset 0 -3px 0 var(--bad)}
+td.c::after{content:attr(data-o);font-size:9px;display:block;line-height:1;font-weight:400;opacity:.8}
+td.c.of{background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(120,125,135,.22) 4px 8px)}
+.hh{display:block;font-size:9px;font-weight:400;line-height:1.1;color:var(--mu)}
+.s0{background:#ffe9a8}.s1{background:#cfe3f7}.s2{background:#d3ecd0}.s3{background:#f8d4e2}.s4{background:#dcd2f2}.s5{background:#fbdcc0}.s6{background:#c9eaee}.s7{background:#dddfe3}
+.cp{display:inline-block;width:1.6em;border-radius:4px;border:1px solid var(--bd);vertical-align:middle}
+.pg td.sel{outline:3px solid var(--ac);outline-offset:-3px}.pg tr.pd th.dy{background:#ffe2b3}.bn{background:#fff7e0;border:1px solid #f1d98a;border-radius:10px;padding:8px;margin:6px 0;font-size:14px}
+@page{size:A4 portrait;margin:8mm}.pt{display:none}
+@media print{html,body{margin:0}body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button,.tabs,.card,.bn,details,textarea,h1,.pt,#lg,#view>p:not(.nm){display:none!important}
+.top{margin:0 0 3px;justify-content:center}#mon{font-size:18px}
+.gw{max-height:none;overflow:visible}.pg{break-inside:avoid;border-spacing:1px}.pg tr{break-inside:avoid}
+.pg tr:first-child th,.pg th.dy{position:static}.pg th,.pg td{font-size:11px}.pg td.c{height:16px;padding:1px 0}.pg td.c::after{display:none}td.c.of{background-image:none}.hh{font-size:7px}.nm{font-size:10px;margin:2px 0}}
+@keyframes zin{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+@keyframes zout{from{opacity:.35;transform:scale(1.04)}to{opacity:1;transform:none}}
+.zoomed{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top,0px) 10px env(safe-area-inset-bottom,0px)}
+.zoomed.zin{animation:zin .24s ease-out}.vin{animation:zout .24s ease-out}
+.zbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding:8px 0;font-size:16px}
+.zoomed .gw{max-height:none;overflow:visible}.zoomed .pg td.c{height:46px;font-size:16px}.zoomed .pg tr:first-child th{top:46px}
+@media (prefers-reduced-motion:reduce){.zoomed.zin,.vin{animation:none}}
+@media print{.zoomed{position:static;overflow:visible;padding:0}.zbar{display:none}}
+button:disabled{opacity:.4;cursor:default}
+.pg td.vr{outline:2px solid var(--bad);outline-offset:-2px}.pg td.vw:not(.vr){outline:2px dashed #e0a030;outline-offset:-2px}
+@media print{.pg td.vr,.pg td.vw{outline:none}.gtool{display:none}}
+.pg th[data-h]{cursor:pointer}.pg th.hs{background:var(--ac);color:#fff}.gtool{text-align:right;margin:2px 0 4px}
+.vt td,.vt th{font-size:14px;padding:6px 10px;border-bottom:1px solid var(--bd)}.vt td:first-child{text-align:left}
+.ch{margin-right:8px;white-space:nowrap}textarea{width:100%;box-sizing:border-box;background:#fff;color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:6px}
+#ai{white-space:pre-wrap}
+</style></head><body>
+<h1>Dienstplan</h1>
+<div class="top"><button id="pv">‹</button><b id="mon"></b><button id="nx">›</button></div>
+<div class="tabs"><button class="tab" data-t="chef">Chef</button><button class="tab" data-t="mein">Mein Plan</button><button class="tab" data-t="vgl">Vergleich</button><button class="tab" data-t="team">Team</button></div>
+<div id="view"></div>
+<p class="mu" id="lg"></p>
+<script>
+const CHEF=true,KEY=CHEF?'dpchef2':'dp2';
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const GL={F:'Früh',S:'Spät',N:'Nacht'},OL={W:'frei',S:'frei/Spät',F:'frei/Früh',U:'Urlaub'};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r7=x=>[x,x,x,x,x,x,x];
+const mkS=(k,n,a,b,g,need,want,soft)=>({k,n,a,b,g,need,want:want||r7(0),soft:!!soft});
+const defShifts=n=>[mkS('F','Früh',6,14,'F',r7(n)),mkS('S','Spät',14,22,'S',r7(n)),mkS('Z','Zwischen 1',8,16,'F',[0,1,0,0,0,0,0],[0,0,0,0,1,0,0],1),mkS('Z2','Zwischen 2',10,18,'F',r7(0),r7(0),1),mkS('N','Nacht',22,6,'N',r7(0))];
+const mkP=(n,t,max)=>({n,t,max,min:0,mr:4,pref:'',free:[],note:'',no:t=='A'?['S']:[],off:{},lh:{},fw:t=='V'});
+function def(){const d=new Date();let y=d.getFullYear(),m=d.getMonth()+1;if(m>11){m=0;y++}
+const V=n=>mkP(n,'V',20);
+if(CHEF)return{y,m,tab:'mein',rest:10,shifts:defShifts(1),people:[V('Person 1'),V('Person 2'),V('Person 3'),mkP('Aushilfe 1','A',5),mkP('Aushilfe 2','A',8)],P:{}};
+const rows=['S.FF..ZFF..FFF..FFFF.ZZS.SSS..F','.FZS..SS.FFSS..S..SS..F.S..FF.S','.'.repeat(31),'.SS.SS..SSS..SS.SS..SSS..FF.SS.','.'.repeat(31)];
+const chef={};rows.forEach((r,i)=>[...r].forEach((c,j)=>{if(c!='.')chef[i+'_'+(j+1)]=c}));
+[5,6,24].forEach(d=>chef['2_'+d]='F');[1,7,15,16,21,22,25,30].forEach(d=>chef['4_'+d]='F');
+return{y:2026,m:11,tab:'chef',rest:10,shifts:defShifts(1),people:[V('Person 1'),V('Person 2'),mkP('Aushilfe 1','A',5),V('Person 3'),mkP('Aushilfe 2','A',8)],P:{'2026-11':{chef,mein:{}}}}}
+function mig(o){o.rest??=10;if(!o.shifts)o.shifts=defShifts(o.need||1);
+o.people.forEach(q=>{q.no??=q.noS?['S']:[];delete q.noS;q.off??={};q.lh??={};q.free??=[];q.mr??=4;q.min??=0;q.fw??=(q.t=='V')})}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o||!o.people)return null;mig(o);return o}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||def(),sample=null;S.sel=S.pend=null;S.zoom=false;S.anim='';S.rmsg='';S.hsel=null;
+const SH=k=>S.shifts.find(x=>x.k==k),G=k=>(SH(k)||{g:'F'}).g;
+const pk=()=>(S.m?S.y:S.y-1)+'-'+(S.m?S.m-1:11),pdays=()=>new Date(S.y,S.m,0).getDate();
+const at=(p,pp,i,d)=>d>=1?p[i+'_'+d]:pp[i+'_'+(pdays()+d)];
+function prevPlan(kk){const P=S.P[pk()]||{},o=kk=='chef'?'mein':'chef';return Object.keys(P[kk]||{}).length?P[kk]:Object.keys(P[o]||{}).length?P[o]:{}}
+function prevNote(k){const P=S.P[pk()]||{},o=k=='chef'?'mein':'chef',u=Object.keys(P[k]||{}).length?k:Object.keys(P[o]||{}).length?o:'';return u?'Vormonat '+MN[S.m?S.m-1:11]+' berücksichtigt ('+(u=='chef'?'Chef-Plan':'Plan')+'): Schichtfolge, Ruhezeit und Tage am Stück laufen über die Monatsgrenze weiter. Den Vormonat änderst du mit ‹.':'Für den Vormonat ist kein Plan eingetragen, der Monat beginnt ohne Vorgeschichte.'}
+const nd=()=>new Date(S.y,S.m+1,0).getDate(),wd=d=>new Date(S.y,S.m,d).getDay(),mk=()=>S.y+'-'+S.m;
+const plan=k=>((S.P[mk()]??={})[k]??={});
+const H=[],HR=[],cur=()=>JSON.stringify({P:S.P,o:S.people.map(q=>[q.off,q.lh])});
+function snap(){const c=cur();if(H.length&&H[H.length-1]==c)return;H.push(c);if(H.length>40)H.shift();HR.length=0}
+function restore(c){const o=JSON.parse(c);S.P=o.P;S.people.forEach((q,i)=>{if(o.o[i]){q.off=o.o[i][0];q.lh=o.o[i][1]}});S.sel=S.pend=null}
+function undo(){if(S.pend){S.msg='Erst die offene Schicht vergeben.';R();return}if(!H.length)return;HR.push(cur());restore(H.pop());R()}
+function redo(){if(S.pend){S.msg='Erst die offene Schicht vergeben.';R();return}if(!HR.length)return;H.push(cur());restore(HR.pop());R()}
+const dk=d=>S.y+'-'+S.m+'-'+d,off=(q,d)=>(q.off||{})[dk(d)];
+const ab=(q,i)=>(q.t=='A'?'A':q.t=='T'?'T':'P')+S.people.slice(0,i+1).filter(x=>x.t==q.t).length;
+const hh=(q,d)=>{const x=(q.lh||{})[dk(d)];return x?`<small class="hh">${x>0?'+':'−'}${Math.abs(x)}h</small>`:''};
+const earl=()=>Math.min(...S.shifts.map(x=>x.a));
+const restOk=(pv,x)=>{const a=SH(pv);if(!a)return true;let e=a.b;if(e<=a.a)e+=24;return x.a+24-e>=S.rest};
+function ev(p){const kk=p===plan('chef')?'chef':'mein',pp=prevPlan(kk),N=nd(),ea=earl(),r={un:0,unz:0,wm:0,bad:new Set(),bw:new Set(),viol:[],wish:0,pref:0,tot:0,cnt:[],wk:[],fw:[],lw:[],sw:0};
+for(let d=1;d<=N;d++){const w=wd(d),c={};S.people.forEach((_,i)=>{const v=p[i+'_'+d];if(v)c[v]=(c[v]||0)+1});
+S.shifts.forEach(x=>{const n=c[x.k]||0,rq=x.need[w]||0;if(n<rq){if(x.soft)r.unz+=rq-n;else r.un+=rq-n}r.wm+=Math.max(0,(x.want[w]||0)-Math.max(n,rq))})}
+S.people.forEach((q,i)=>{let n=0,u=0,run=0,wk=0,fw=0,lw=0,ld=-9,lg='';
+for(let b=0;b>-8;b--){if(!at(p,pp,i,b))break;run++}
+const l0=at(p,pp,i,0)?0:at(p,pp,i,-1)?-1:-9;if(l0>-9){ld=l0;lg=G(at(p,pp,i,l0))}
+for(let d=1;d<=N;d++){const v=p[i+'_'+d],o=off(q,d),w=wd(d),g=v?G(v):'';
+if(v){n++;run++;r.tot++;
+if(run==(q.mr||4)+1){r.viol.push(q.n+': mehr als '+(q.mr||4)+' Tage am Stück (ab Tag '+d+')');r.bad.add(i+'_'+d)}
+if(q.no.includes(v)){r.viol.push(q.n+': '+v+' am '+d+'. (nicht erlaubt)');r.bad.add(i+'_'+d)}
+if(o=='U'){r.viol.push(q.n+': arbeitet im Urlaub am '+d+'.');r.bad.add(i+'_'+d)}
+if(o=='W'||(o=='S'&&g!='S')||(o=='F'&&g!='F')||q.free.includes(w)){r.wish++;r.bw.add(i+'_'+d)}
+if(q.pref&&g!=q.pref)r.pref++;if(w%6==0)wk++;
+const pv=at(p,pp,i,d-1);if(pv&&SH(v)&&!restOk(pv,SH(v))){r.viol.push(q.n+': zu kurze Ruhezeit am '+d+'.');r.bad.add(i+'_'+d);if(d>1)r.bad.add(i+'_'+(d-1))}
+if(ld>-9&&d-ld<=2&&g!=lg)r.sw++;ld=d;lg=g}else{run=0;if(o=='U')u++}
+if(w==6&&d<N&&!v&&!p[i+'_'+(d+1)]){fw++;const f=SH(at(p,pp,i,d-1)),m=SH(p[i+'_'+(d+2)]);if(f&&m&&f.a==ea&&m.a>ea)lw++}}
+const e=n+u,ut=u?' (inkl. '+u+' Urlaub)':'';
+if(e>q.max)r.viol.push(q.n+': '+e+' Schichten'+ut+', erlaubt '+q.max);
+if(e<(q.min||0))r.viol.push(q.n+': nur '+e+' Schichten'+ut+', gewünscht mindestens '+q.min);
+if(q.fw&&!fw)r.viol.push(q.n+': kein freies Wochenende');
+r.cnt.push(n+u);r.wk.push(wk);r.fw.push(fw);r.lw.push(lw)});return r}
+function gen(){const N=nd(),p={},P=S.people,ea=earl(),cnt=P.map(q=>{let u=0;for(let d=1;d<=N;d++)if(off(q,d)=='U')u++;return u}),wk=P.map(()=>0),pp=prevPlan('mein'),run=P.map((q,i)=>{let r0=0;for(let b=0;b>-8;b--){if(!at({},pp,i,b))break;r0++}return r0}),fwk={},tk={},sats=[];
+for(let d=1;d<N;d++)if(wd(d)==6)sats.push(d);
+P.forEach((q,i)=>{if(!q.fw||!sats.length)return;let bs=-1e9,b=0;
+sats.forEach((s,k)=>{const sc=(['W','U'].includes(off(q,s))?2:0)+(['W','U'].includes(off(q,s+1))?2:0)-(tk[k]?5:0)-k*.01;if(sc>bs){bs=sc;b=k}});tk[b]=1;fwk[i]=sats[b]});
+for(let d=1;d<=N;d++){const used=new Set(),w=wd(d),we=w%6==0,slots=[];
+S.shifts.forEach(x=>{const n=x.need[w]||0,m=Math.max(n,x.want[w]||0);for(let k=0;k<m;k++)slots.push({x,opt:k>=n?1:0})});
+const al=x=>P.filter(q=>!q.no.includes(x.k)).length;
+slots.sort((a,b)=>a.opt-b.opt||al(a.x)-al(b.x));
+for(const {x,opt} of slots){let b=-1;
+for(const rx of [0,1,2,3,4]){if((opt&&rx>=3)||(x.soft&&rx==4))break;let bs=-1e9;
+P.forEach((q,i)=>{const s=fwk[i],o=off(q,d),pv=at(p,pp,i,d-1),l2=at(p,pp,i,d-2);
+if(used.has(i)||cnt[i]>=q.max||(rx<3&&run[i]>=(q.mr||4))||q.no.includes(x.k)||o=='U'||(rx<4&&s&&(d==s||d==s+1)))return;
+if(pv&&!restOk(pv,x))return;
+if(rx<2&&(o=='W'||(o=='S'&&x.g!='S')||(o=='F'&&x.g!='F')||q.free.includes(w)))return;
+const lt=pv||l2,ch=lt&&G(lt)!=x.g;if(!rx&&ch)return;
+const sc=(q.t=='A'?-6:0)-cnt[i]/Math.max(q.max,1)*10+(q.pref==x.g?3:0)-(we?wk[i]*1.5:0)-(ch?12:0)+(pv&&!ch?5:0)+(s&&d==s-1&&x.a==ea?8:0)+(s&&d==s+2&&x.a>ea?8:0);
+if(sc>bs){bs=sc;b=i}});if(b>=0)break}
+if(b>=0){p[b+'_'+d]=x.k;used.add(b);cnt[b]++;if(we)wk[b]++}}
+P.forEach((_,i)=>{run[i]=used.has(i)?run[i]+1:0})}
+return p}
+function J(p){const r=ev(p),vi=S.people.map((q,i)=>i).filter(i=>S.people[i].t=='V'),sp=a=>{const v=vi.map(i=>a[i]);return v.length?Math.max(...v)-Math.min(...v):0};
+let rn=0,nw=0,mn=0,hd=0;r.viol.forEach(s=>{if(s.includes('Tage am Stück'))rn++;else if(s.includes('kein freies'))nw++;else if(s.includes('mindestens'))mn++;else hd++});
+return r.un*5000+hd*5000+nw*600+r.unz*300+rn*100+r.wish*20+r.sw*8+r.wm*5+mn*10+r.pref+sp(r.wk)*3+sp(r.cnt)*2-r.lw.reduce((a,b)=>a+b,0)*2}
+function missing(p){const N=nd(),out=[];for(let d=1;d<=N;d++){const w=wd(d),c={};S.people.forEach((_,i)=>{const v=p[i+'_'+d];if(v)c[v]=(c[v]||0)+1});S.shifts.forEach(x=>{if((c[x.k]||0)<(x.need[w]||0))out.push([d,x.k])})}return out}
+function improve(p){const N=nd(),n=S.people.length;let c=J(p),ms=missing(p);const set=(k,v)=>{if(v)p[k]=v;else delete p[k]};
+for(let it=0;it<5000;it++){
+if(ms.length&&Math.random()<.35){const m=ms[Math.floor(Math.random()*ms.length)],i=Math.floor(Math.random()*n),a2=i+'_'+m[0];
+if(p[a2])continue;const ds=[];for(let d=1;d<=N;d++)if(p[i+'_'+d])ds.push(d);if(!ds.length)continue;
+const a1=i+'_'+ds[Math.floor(Math.random()*ds.length)],x=p[a1];set(a1,'');set(a2,m[1]);const c2=J(p);if(c2<=c){c=c2;ms=missing(p)}else{set(a2,'');set(a1,x)}continue}
+const d=1+Math.floor(Math.random()*N),i=Math.floor(Math.random()*n),j=Math.floor(Math.random()*n);if(i==j)continue;
+const a=i+'_'+d,b=j+'_'+d,x=p[a],y=p[b];if(x==y)continue;set(a,y);set(b,x);const c2=J(p);if(c2<=c)c=c2;else{set(a,x);set(b,y)}}return p}
+async function best(n){const b=$('#best');let bp=null,bj=1e18;for(let k=0;k<n;k++){b.textContent='Suche … '+(k+1)+'/'+n;await new Promise(r=>setTimeout(r,20));const p=improve(gen()),j=J(p);if(j<bj){bj=j;bp=p}}snap();S.P[mk()].mein=bp;R()}
+function grid(p){const N=nd(),E=ev(p);
+let h='<div class="gw'+(S.anim=='out'&&!S.zoom?' vin':'')+'"><table class="pg"><tr><th class="dy"></th>'+S.people.map((q,i)=>`<th title="${esc(q.n)}" data-h="${i}" class="${S.hsel===i?'hs':''}">${ab(q,i)}</th>`).join('')+'<th>Bes.</th></tr>';
+for(let d=1;d<=N;d++){const w=wd(d),c={};h+=`<tr class="${w%6==0?'we':''}${S.pend&&S.pend.d==d?' pd':''}"><th class="dy">${d} ${WD[w]}</th>`;
+S.people.forEach((q,i)=>{const v=p[i+'_'+d]||'',o=off(q,d)||'',ix=S.shifts.findIndex(x=>x.k==v);if(v)c[v]=(c[v]||0)+1;
+h+=`<td class="c ${ix>=0?'s'+(ix%8):''}${o?' of':''}${q.free.includes(w)?' fr':''}${S.sel&&S.sel.i==i&&S.sel.d==d?' sel':''}${E.bad.has(i+'_'+d)?' vr':''}${E.bw.has(i+'_'+d)?' vw':''}" data-i="${i}" data-d="${d}" data-o="${OL[o]||''}">${esc(v)}${hh(q,d)}</td>`});
+const ms=S.shifts.filter(x=>(c[x.k]||0)<(x.need[w]||0)).map(x=>x.k+'−'+((x.need[w]||0)-(c[x.k]||0))).join(' ');
+h+=`<td class="cov ${ms?'bad':''}">${ms||'✓'}</td></tr>`}
+h+='<tr><th class="dy">Σ</th>'+S.people.map((q,i)=>{let c=0,hs=0;for(let d=1;d<=N;d++){if(p[i+'_'+d]||off(q,d)=='U')c++;hs+=((q.lh||{})[dk(d)]||0)}
+return `<td class="${c>q.max||c<(q.min||0)?'bad':''}">${c}<small class="hh">/${q.max}</small>${hs?`<small class="hh">${hs>0?'+':'−'}${Math.abs(hs)}h</small>`:''}</td>`}).join('')+'<td></td></tr></table></div><p class="mu nm">'+S.people.map((q,i)=>ab(q,i)+' = '+esc(q.n)).join(' · ')+'</p>';return h}
+function sum(r){return `<div class="card"><b>Prüfung</b><br>Unbesetzt (Pflicht): <span class="${r.un?'bad':'ok'}">${r.un}</span> · Weiche Schichten fehlen: ${r.unz} · Wunschbesetzung fehlt: ${r.wm}<br>Schichtwechsel: ${r.sw} · Wünsche verletzt: ${r.wish} · Regelverstöße: <span class="${r.viol.length?'bad':'ok'}">${r.viol.length}</span>${r.viol.slice(0,8).map(x=>'<br>• '+esc(x)).join('')}</div>`}
+function rangeBox(){const f=S.rf||(S.y+'-'+String(S.m+1).padStart(2,'0')+'-01'),t=S.rt||f;
+return `<div class="card">Zeitraum eintragen<br>Person <select id="rp">${S.people.map((q,i)=>`<option value="${i}" ${(S.rp||0)==i?'selected':''}>${esc(q.n)}</option>`).join('')}</select> Art <select id="rk">${[['U','Urlaub'],['W','frei'],['S','frei/Spät'],['F','frei/Früh'],['','entfernen']].map(o=>`<option value="${o[0]}" ${(S.rk??'U')==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><br>von <input type="date" id="rf" value="${f}"> bis <input type="date" id="rt" value="${t}"><br><label class="ch"><input type="checkbox" id="rw" ${S.rw?'checked':''}> auch Sa/So eintragen</label> <button id="rgo">Eintragen</button>${S.rmsg?`<div class="mu">${esc(S.rmsg)}</div>`:''}</div>`}
+function modeBar(){const m=S.mode||'sch',B=(k,t)=>`<button class="mdb ${m==k?'on':''}" data-md="${k}">${t}</button>`;
+let hint='';
+if(m=='sch')hint=`<p class="mu">Tippe aufs Feld: leer → ${S.shifts.map(x=>esc(x.k)).join(' → ')} → leer. Personen verschieben: Spaltenkopf (z. B. P1) antippen, dann den Kopf der Zielposition.</p>`;
+if(m=='off')hint='<p class="mu">Tippe aufs Feld: leer → frei → frei/Spät (kein Früh) → frei/Früh (kein Spät) → Urlaub → leer. Gilt für beide Pläne.</p>'+rangeBox();
+if(m=='len')hint=`<p class="mu">Abweichung wählen, dann aufs Feld tippen (nochmal tippen entfernt sie): <select id="dl">${[-3,-2,-1.5,-1,-0.5,0.5,1,1.5,2,3].map(x=>`<option value="${x}" ${x==(S.dl||1)?'selected':''}>${x>0?'+':''}${x} h</option>`).join('')}</select></p>`;
+if(m=='swap'){const q=S.sel&&S.people[S.sel.i];
+hint='<div class="bn">'+(S.pend?`Offen: <b>${esc(S.pend.k)}</b> am ${S.pend.d}. Tippe ein Feld am ${S.pend.d}., um sie zu vergeben (ein belegtes Feld reicht die Schicht weiter).`:S.sel?`Markiert: <b>${ab(q,S.sel.i)} ${esc(S.shifts?(plan(S.tab)[S.sel.i+'_'+S.sel.d]||''):'')}</b> am ${S.sel.d}. Tippe ein Feld am gleichen Tag: leer = die Schicht wechselt dorthin, belegt = Tausch, danach die frei gewordene Schicht vergeben.`:'Tippe eine Schicht an, um sie zu verschieben oder zu tauschen.')+(S.msg?`<br><span class="bad">${esc(S.msg)}</span>`:'')+'</div>'}
+return `<div class="tabs">${B('sch','Schichten')}${B('off','Wunsch / Urlaub')}${B('swap','Tausch')}${B('len','Länge')}<button id="undo" title="Rückgängig" ${H.length?'':'disabled'}>↶</button><button id="redo" title="Wiederholen" ${HR.length?'':'disabled'}>↷</button></div>`+hint}
+function swapTap(i,d){const p=plan(S.tab),k=i+'_'+d,v=p[k]||'';S.msg='';
+if(S.pend){if(d!=S.pend.d){S.msg='Bitte ein Feld am '+S.pend.d+'. tippen.';return}p[k]=S.pend.k;S.pend=v?{k:v,d}:null;return}
+if(S.sel){const s=S.sel,sk=s.i+'_'+s.d;
+if(s.i==i&&s.d==d){S.sel=null;return}
+if(d!=s.d){if(v)S.sel={i,d};else S.msg='Zum Tauschen ein Feld am gleichen Tag tippen ('+s.d+'.).';return}
+const sv=p[sk];snap();p[k]=sv;delete p[sk];S.sel=null;if(v)S.pend={k:v,d};return}
+if(v)S.sel={i,d};else S.msg='Erst eine Schicht antippen.'}
+function report(p){const N=nd(),r=ev(p),mis=[];
+for(let d=1;d<=N;d++){const w=wd(d),c={};S.people.forEach((_,i)=>{const v=p[i+'_'+d];if(v)c[v]=(c[v]||0)+1});
+S.shifts.forEach(x=>{const n=c[x.k]||0,rq=x.need[w]||0;if(n<rq)mis.push(d+'. '+WD[w]+': '+x.n+' fehlt ('+n+'/'+rq+')'+(x.soft?', weiche Schicht':''))})}
+const ok=!mis.length&&!r.viol.length&&!S.pend;
+return `<div class="card"><b>${ok?'<span class="ok">Alles in Ordnung ✓</span>':'Ergebnis der Prüfung'}</b>`+(S.pend?`<br><span class="bad">Noch offen: ${esc(S.pend.k)} am ${S.pend.d}. ist nicht vergeben.</span>`:'')+(mis.length?'<br><b class="bad">Nicht besetzt:</b>'+mis.map(x=>'<br>• '+esc(x)).join(''):'<br>Alle Schichten besetzt ✓')+(r.viol.length?'<br><b class="bad">Regelverstöße:</b>'+r.viol.map(x=>'<br>• '+esc(x)).join(''):'<br>Keine Regelverstöße ✓')+`<br><span class="mu">Wünsche verletzt: ${r.wish} · Schichtwechsel: ${r.sw}</span></div>`}
+function swapBox(p){return '<p><button id="chk">Prüfen</button></p>'+(S.chk?report(p):'')}
+function zoomView(k,p){const m=S.mode=='swap'?modeBar().match(/<div class="bn">[\s\S]*?<\/div>/):null;
+return `<div class="zoomed${S.anim=='in'?' zin':''}"><div class="zbar"><b>${MN[S.m]} ${S.y}</b><span><button id="undo" title="Rückgängig" ${H.length?'':'disabled'}>↶</button> <button id="redo" title="Wiederholen" ${HR.length?'':'disabled'}>↷</button> <button id="zdone" class="mdb on">Fertig</button></span></div>${m?m[0]:''}${hsBanner()}${grid(p)}</div>`}
+function planView(k){const p=plan(k);if(S.zoom)return zoomView(k,p);
+return '<div class="pt">'+(k=='chef'?'Dienstplan des Chefs':'Dienstplan')+'</div>'+modeBar()+hsBanner()+'<div class="gtool"><button id="zin">Vergrößern</button></div>'+grid(p)+(S.mode=='swap'?swapBox(p):sum(ev(p)))+'<p class="mu">'+prevNote(k)+'</p>'+(k=='chef'?`<details class="card"><summary>Plan per KI einlesen</summary><textarea id="imp" rows="5" placeholder="Plan als Text einfügen, z. B. aus WhatsApp oder Mail"></textarea><button id="doimp">Einlesen</button><div id="aimsg" class="mu"></div></details>`
+:`<button id="gen">${CHEF?'Plan':'Gegenvorschlag'} automatisch erzeugen</button> <button id="best">Beste von 20 Versuchen</button>${CHEF?' <button id="prt">Drucken / PDF</button>':''}${CHEF?'':' <button id="cp">Chef-Plan als Startpunkt kopieren</button>'}<p class="mu">Erzeugen ersetzt den aktuellen Plan.</p>`)}
+const rng=a=>Math.min(...a)+'–'+Math.max(...a);
+function vgl(){const a=ev(plan('chef')),b=ev(plan('mein')),row=(l,x,y)=>`<tr><td>${l}</td><td>${x}</td><td>${y}</td></tr>`;
+return `<div class="gw"><table class="vt"><tr><th></th><th>Chef</th><th>Mein Plan</th></tr>`+row('Unbesetzt (Pflicht)',a.un,b.un)+row('Weiche Schichten fehlen',a.unz,b.unz)+row('Regelverstöße',a.viol.length,b.viol.length)+row('Freiwünsche verletzt',a.wish,b.wish)+row('Schicht ≠ Vorliebe',a.pref,b.pref)+row('Wochenenden (min–max)',rng(a.wk),rng(b.wk))+row('Schichten gesamt',a.tot,b.tot)+row('Schichtwechsel (höchstens 1 freier Tag dazwischen)',a.sw,b.sw)+row('Wunschbesetzung fehlt',a.wm,b.wm)+S.people.map((q,i)=>row(esc(q.n)+': Schichten inkl. Urlaub / WE-Tage / freie WE (lang)',a.cnt[i]+' / '+a.wk[i]+' / '+a.fw[i]+' ('+a.lw[i]+')',b.cnt[i]+' / '+b.wk[i]+' / '+b.fw[i]+' ('+b.lw[i]+')')).join('')+`</table></div><p><button id="arg">KI: Argumente fürs Gespräch</button></p><div id="ai" class="card" style="display:none"></div>`}
+function team(){const rw=(x,j,f)=>[1,2,3,4,5,6,0].map(w=>`<label class="ch">${WD[w]} <input type="number" min="0" data-sk="${f}" data-w="${w}" data-j="${j}" value="${x[f][w]||0}" style="width:2.6em"></label>`).join('');
+const sh=S.shifts.map((x,j)=>`<div class="card"><input data-sk="k" data-j="${j}" value="${esc(x.k)}" maxlength="2" style="width:2.6em"> <input data-sk="n" data-j="${j}" value="${esc(x.n)}" style="width:8em"> <span class="cp s${j%8}">&nbsp;</span><br>von <input type="number" data-sk="a" data-j="${j}" value="${x.a}" step="0.5" style="width:4.2em"> bis <input type="number" data-sk="b" data-j="${j}" value="${x.b}" step="0.5" style="width:4.2em"> Uhr · <select data-sk="g" data-j="${j}">${['F','S','N'].map(g=>`<option value="${g}" ${x.g==g?'selected':''}>${GL[g]}-Gruppe</option>`).join('')}</select><br><label class="ch"><input type="checkbox" data-sk="soft" data-j="${j}" ${x.soft?'checked':''}> weicher Bedarf (gibt vor der Besetzung nach)</label><br>Pflicht pro Tag: ${rw(x,j,'need')}<br>Wenn möglich: ${rw(x,j,'want')}<br><button data-delsh="${j}">Entfernen</button></div>`).join('');
+const pe=S.people.map((q,i)=>`<div class="card"><input data-k="n" data-i="${i}" value="${esc(q.n)}" style="width:9em"> <select data-k="t" data-i="${i}"><option value="V" ${q.t=='V'?'selected':''}>Vollzeit</option><option value="T" ${q.t=='T'?'selected':''}>Teilzeit</option><option value="A" ${q.t=='A'?'selected':''}>Aushilfe</option></select> min. <input type="number" data-k="min" data-i="${i}" value="${q.min||0}" style="width:4em"> bis max. <input type="number" data-k="max" data-i="${i}" value="${q.max}" style="width:4em"> Schichten/Monat, max. <input type="number" data-k="mr" data-i="${i}" value="${q.mr||4}" style="width:3.5em"> Tage am Stück<br>Darf nicht: ${S.shifts.map(x=>`<label class="ch"><input type="checkbox" data-k="no" data-c="${esc(x.k)}" data-i="${i}" ${q.no.includes(x.k)?'checked':''}> ${esc(x.k)}</label>`).join('')}<br><label class="ch"><input type="checkbox" data-k="fw" data-i="${i}" ${q.fw?'checked':''}> braucht ein freies Wochenende</label><br>Lieber: <select data-k="pref" data-i="${i}">${[['','egal'],['F','Früh'],['S','Spät']].map(o=>`<option value="${o[0]}" ${q.pref==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><br>Gern frei: ${[1,2,3,4,5,6,0].map(w=>`<label class="ch"><input type="checkbox" data-k="free" data-i="${i}" data-w="${w}" ${q.free.includes(w)?'checked':''}> ${WD[w]}</label>`).join('')}<br><button data-mv="${i}" data-dir="-1" ${i?'':'disabled'}>▲</button> <button data-mv="${i}" data-dir="1" ${i<S.people.length-1?'':'disabled'}>▼</button> <button data-del="${i}">Entfernen</button></div>`).join('');
+return '<h3>Schichten</h3>'+sh+'<button id="addsh">+ Schicht</button><div class="card">Mindestruhezeit zwischen zwei Schichten: <input type="number" id="rest" value="'+S.rest+'" style="width:3.5em"> h<p class="mu">Die Gruppe (Früh, Spät, Nacht) bestimmt Schichtwechsel, Wunschmarken und Vorlieben. Weiche Schichten geben bei Personalmangel vor Früh/Spät/Nacht nach. Reihenfolge, wenn nicht alles aufgeht: zuerst Wünsche und Schichtwechsel, dann die Tage-am-Stück-Grenze, dann weiche Schichten, zuletzt das freie Wochenende.</p></div><h3>Personen</h3>'+pe+'<button id="addp">+ Person</button> '+'<button id="exp">Team als Code</button> <button id="impc">Team-Code einfügen</button><h3>Backup (alles)</h3><button id="bk">Backup erstellen</button> <button id="bki">Backup einspielen</button><p class="mu">Das Backup enthält zusätzlich alle Pläne (Chef und Mein Plan), Wünsche, Urlaube und Längen aller Monate. Der Team-Code enthält nur Team und Regeln.</p>'+'<div id="codebox"></div>'}
+function R(){const v=$('#view');$('#mon').textContent=MN[S.m]+' '+S.y;
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t==S.tab));
+const sc=v.querySelector('.zoomed')||v.querySelector('.gw'),keep=sc?sc.scrollTop:0;
+v.innerHTML=S.tab=='team'?team():S.tab=='vgl'?vgl():planView(S.tab);S.anim='';
+const g=v.querySelector('.zoomed')||v.querySelector('.gw');if(g)g.scrollTop=keep;
+$('#lg').textContent=S.shifts.map(x=>x.k+' = '+x.n+' ('+x.a+'–'+x.b+')').join(', ')+'. Roter Rahmen = Regelverstoß, oranger gestrichelter Rahmen = Wunsch verletzt. Σ zählt Urlaub als Arbeitstag. Kleine Zahl +1h/−1h = Schicht länger/kürzer. Daten bleiben nur in diesem Browser.';save()}
+async function getS(){sample=sample||await claude.use('sample');if(!sample)throw new Error('KI nicht verfügbar')}
+async function imp(){const m=$('#aimsg'),t=$('#imp').value.trim();if(!t)return;m.textContent='KI liest …';
+try{await getS();const N=nd();
+const r=await sample.json(`Lies diesen Dienstplan für ${MN[S.m]} ${S.y} (${N} Tage) ein. Personen: ${S.people.map(q=>q.n).join(', ')}. Schichten: ${S.shifts.map(x=>x.k+'='+x.n).join(', ')}. Antworte NUR mit JSON der Form {"Name":{"Tagesnummer":"Schichtkürzel"}} mit exakt den Personennamen von oben (ordne abweichende Schreibweisen zu). Plan:\n${t}`);
+snap();const p=plan('chef');for(const k in p)delete p[k];
+S.people.forEach((q,i)=>{const o=r[q.n]||{};for(const d in o)if(+d>=1&&+d<=N&&SH(o[d]))p[i+'_'+d]=o[d]});R()}
+catch(e){m.textContent='Hat nicht geklappt: '+(e&&e.message||'unbekannter Fehler')}}
+async function arg(){const b=$('#ai');b.style.display='block';b.textContent='KI überlegt …';
+try{await getS();const f=r=>({unbesetzt:r.un,weiche_schichten_fehlen:r.unz,regelverstoesse:r.viol.slice(0,8),freiwunsch_verletzt:r.wish,schicht_ungleich_vorliebe:r.pref,schichtwechsel:r.sw,personen:Object.fromEntries(S.people.map((q,i)=>[q.n,r.cnt[i]+' Schichten (max '+q.max+'), '+r.wk[i]+' Wochenendtage']))});
+const r=await sample(`Du hilfst einer Person in einem kleinen Betrieb, dem Dienstplan des Chefs einen Gegenvorschlag entgegenzusetzen. Vergleiche beide Pläne anhand der Zahlen und formuliere auf Deutsch sachliche, freundliche Gesprächsargumente (max. 150 Wörter, kurze Stichpunkte). Jeder Schichtwechsel (z. B. Spät, frei, Früh) kostet einen halben Tag und macht müde; das Team ist knapp besetzt und alle wollen möglichst viele Schichten behalten. Bleib ehrlich: Wenn der Chef-Plan in einem Punkt besser ist, sag es.\nChef-Plan: ${JSON.stringify(f(ev(plan('chef'))))}\nGegenvorschlag: ${JSON.stringify(f(ev(plan('mein'))))}`,{onText:({text})=>{b.textContent=text}});
+b.textContent=r.text}catch(e){b.textContent='KI gerade nicht verfügbar.'}}
+function movePerson(a,b){if(b<0||b>=S.people.length||a==b)return;
+const f=i=>i==a?b:(a<b&&i>a&&i<=b)?i-1:(a>b&&i>=b&&i<a)?i+1:i;
+for(const mo in S.P)for(const k in S.P[mo]){const o={};for(const key in S.P[mo][k]){const [pi,d]=key.split('_').map(Number);o[f(pi)+'_'+d]=S.P[mo][k][key]}S.P[mo][k]=o}
+const [q]=S.people.splice(a,1);S.people.splice(b,0,q);S.rp=f(S.rp||0);S.sel=S.pend=null;S.hsel=null;H.length=HR.length=0}
+const hsBanner=()=>S.hsel==null?'':'<div class="bn">Verschieben: <b>'+esc(S.people[S.hsel].n)+'</b> ist markiert. Tippe den Spaltenkopf der Zielposition. Nochmal antippen hebt die Markierung auf.</div>';
+function delp(i){H.length=HR.length=0;for(const mo in S.P)for(const k in S.P[mo]){const o={};for(const key in S.P[mo][k]){const [pi,d]=key.split('_').map(Number);if(pi==i)continue;o[(pi>i?pi-1:pi)+'_'+d]=S.P[mo][k][key]}S.P[mo][k]=o}S.people.splice(i,1)}
+function recode(a,b){H.length=HR.length=0;for(const mo in S.P)for(const pl in S.P[mo])for(const key in S.P[mo][pl])if(S.P[mo][pl][key]==a){if(b)S.P[mo][pl][key]=b;else delete S.P[mo][pl][key]}
+S.people.forEach(q=>{q.no=b?q.no.map(c=>c==a?b:c):q.no.filter(c=>c!=a)})}
+function shEdit(t){const x=S.shifts[+t.dataset.j],f=t.dataset.sk;
+if(f=='k'){const v=t.value.trim().slice(0,2);if(!v||S.shifts.some(y=>y!=x&&y.k==v)){t.value=x.k;return}recode(x.k,v);x.k=v}
+else if(f=='need'||f=='want')x[f][+t.dataset.w]=Math.max(0,+t.value||0);
+else if(f=='soft')x.soft=t.checked;else if(f=='a'||f=='b')x[f]=+t.value||0;else x[f]=t.value;save()}
+document.addEventListener('click',e=>{const t=e.target,d=t.dataset;
+if((d.t||t.id=='pv'||t.id=='nx'||d.md)&&S.pend){S.msg='Erst die offene Schicht vergeben.';R()}
+else if(d.t){S.tab=d.t;S.sel=null;S.chk=false;R()}
+else if(t.id=='pv'||t.id=='nx'){S.sel=null;S.m+=t.id=='pv'?-1:1;if(S.m<0){S.m=11;S.y--}if(S.m>11){S.m=0;S.y++}R()}
+else if(d.md){S.mode=d.md;S.sel=null;S.chk=false;R()}
+else if(t.id=='zin'){S.zoom=true;S.anim='in';R()}
+else if(d.h!==undefined){const i=+d.h;if(S.pend)S.msg='Erst die offene Schicht vergeben.';else if(S.hsel==null)S.hsel=i;else if(S.hsel==i)S.hsel=null;else movePerson(S.hsel,i);R()}
+else if(d.mv!==undefined){movePerson(+d.mv,+d.mv+ +d.dir);R()}
+else if(t.classList.contains('c')&&S.mode=='swap'&&(S.tab=='chef'||S.tab=='mein')){swapTap(+d.i,+d.d);R()}
+else if(t.classList.contains('c')&&S.mode=='len'){const q=S.people[d.i],x=S.dl||1;snap();q.lh??={};if(q.lh[dk(d.d)]==x)delete q.lh[dk(d.d)];else q.lh[dk(d.d)]=x;R()}
+else if(t.classList.contains('c')&&S.mode=='off'){const q=S.people[d.i],c=(q.off||{})[dk(d.d)]||'',n={'':'W',W:'S',S:'F',F:'U',U:''}[c];snap();if(n)(q.off??={})[dk(d.d)]=n;else if(q.off)delete q.off[dk(d.d)];R()}
+else if(t.classList.contains('c')&&(S.tab=='chef'||S.tab=='mein')){const p=plan(S.tab),k=d.i+'_'+d.d,q=S.people[d.i],ok=S.shifts.map(x=>x.k).filter(c=>!q.no.includes(c)),c=p[k]||'',n=c?(ok[ok.indexOf(c)+1]||''):(ok[0]||'');snap();if(n)p[k]=n;else delete p[k];R()}
+else if(t.id=='gen'){S.sel=S.pend=null;snap();S.P[mk()].mein=improve(gen());R()}
+else if(t.id=='best'){S.sel=S.pend=null;best(20)}
+else if(t.id=='cp'){S.sel=S.pend=null;snap();S.P[mk()].mein={...plan('chef')};R()}
+else if(t.id=='rgo'){const q=S.people[S.rp||0],k=S.rk??'U',a=S.rf||(S.y+'-'+String(S.m+1).padStart(2,'0')+'-01'),b=S.rt||a;
+if(b<a){S.rmsg='Bitte von und bis prüfen: bis darf nicht vor von liegen.';R();return}
+snap();q.off??={};let n=0;const x=new Date(a+'T12:00:00'),e1=new Date(b+'T12:00:00');
+for(;x<=e1&&n<370;x.setDate(x.getDate()+1)){if(x.getDay()%6==0&&!S.rw)continue;const key=x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate();if(k)q.off[key]=k;else delete q.off[key];n++}
+S.rmsg=n?(k?OL[k]+' eingetragen':'Einträge entfernt')+' für '+q.n+': '+n+' Tage'+(S.rw?'':' (ohne Sa/So)')+'.':'Kein Tag eingetragen.';R()}
+else if(t.id=='undo')undo();
+else if(t.id=='redo')redo();
+else if(t.id=='zdone'){if(S.pend){S.msg='Erst die offene Schicht vergeben.'}else{S.zoom=false;S.anim='out';S.sel=null}R()}
+else if(t.id=='prt'){window.print()}
+else if(t.id=='chk'){S.chk=true;R()}
+else if(t.id=='doimp')imp();
+else if(t.id=='arg')arg();
+else if(t.id=='addsh'){const k=['A','B','C','D','E','G','H','K','L','M','Q','R','T','U','X'].find(c=>!SH(c))||'X9';S.shifts.push(mkS(k,'Neue Schicht',8,16,'F',r7(0),r7(0),1));R()}
+else if(d.delsh!==undefined){const x=S.shifts[+d.delsh];if(x&&S.shifts.length>1){recode(x.k,null);S.shifts.splice(+d.delsh,1)}R()}
+else if(t.id=='exp'){const c=btoa(unescape(encodeURIComponent(JSON.stringify({people:S.people,shifts:S.shifts,rest:S.rest})))),b=$('#codebox');b.innerHTML='<textarea id="cx" rows="4" readonly></textarea><p class="mu">Code kopieren und sicher aufbewahren, z. B. in einer Notiz oder an dich selbst geschickt. Zum Wiederherstellen unter Team „Team-Code einfügen“. Er enthält Schichten, Team, Regeln, Wunsch- und Urlaubstage, aber keine Pläne.</p>';const x=$('#cx');x.value=c;x.focus();x.select();try{navigator.clipboard.writeText(c)}catch(e){}}
+else if(t.id=='impc'){$('#codebox').innerHTML='<textarea id="cx" rows="4" placeholder="Code hier einfügen"></textarea><button id="doimc">Übernehmen</button><p class="mu">Ersetzt Schichten, Team, Regeln und Wünsche und löscht vorhandene Pläne.</p><div id="cmsg" class="bad"></div>'}
+else if(t.id=='bk'){const o={v:1,people:S.people,shifts:S.shifts,rest:S.rest,P:S.P,date:new Date().toISOString().slice(0,10)},c='DPB1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),b=$('#codebox');b.innerHTML='<textarea id="cx" rows="5" readonly></textarea><p class="mu">Backup vom '+o.date+' mit Plänen aus '+Object.keys(S.P).length+' Monat(en). Code markieren, kopieren und sicher aufbewahren.</p>';const x=$('#cx');x.value=c;x.focus();x.select();try{navigator.clipboard.writeText(c)}catch(e){}}
+else if(t.id=='bki'){$('#codebox').innerHTML='<textarea id="cx" rows="5" placeholder="Backup-Code hier einfügen"></textarea><button id="dobk">Alles ersetzen</button><p class="mu">Ersetzt Schichten, Team, Regeln, Wünsche und alle Pläne durch den Stand des Backups.</p><div id="cmsg" class="bad"></div>'}
+else if(t.id=='dobk'){try{const c=$('#cx').value.trim();if(c.indexOf('DPB1:')!=0)throw 1;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))));if(!Array.isArray(o.people)||!o.people.length||!o.P)throw 0;S.people=o.people;S.shifts=o.shifts||S.shifts;S.rest=o.rest??S.rest;S.P=o.P;mig(S);H.length=HR.length=0;S.sel=S.pend=null;R()}catch(e){$('#cmsg').textContent=e===1?'Das ist kein Backup-Code (er beginnt mit DPB1:). Team-Codes gehören unter „Team-Code einfügen“.':'Der Code passt nicht.'}}
+else if(t.id=='doimc'){if($('#cx').value.trim().indexOf('DPB1:')==0){$('#cmsg').textContent='Das ist ein Backup-Code, bitte unter „Backup einspielen“ einfügen.';return}try{const o=JSON.parse(decodeURIComponent(escape(atob($('#cx').value.trim()))));if(!Array.isArray(o.people)||!o.people.length)throw 0;S.people=o.people;if(o.shifts)S.shifts=o.shifts;if(o.rest!=null)S.rest=o.rest;mig(S);S.P={};H.length=HR.length=0;R()}catch(e){$('#cmsg').textContent='Der Code passt nicht.'}}
+else if(t.id=='addp'){S.people.push(mkP('Neu','V',20));R()}
+else if(d.del!==undefined){delp(+d.del);R()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(t.id=='dl'){S.dl=+t.value;save();return}
+if(t.id=='rp'){S.rp=+t.value;return}if(t.id=='rk'){S.rk=t.value;return}if(t.id=='rf'){S.rf=t.value;return}if(t.id=='rt'){S.rt=t.value;return}if(t.id=='rw'){S.rw=t.checked;return}
+if(t.id=='rest'){S.rest=+t.value||0;save();return}
+if(d.sk){shEdit(t);if(d.sk=='k'||d.sk=='n'||d.sk=='g')R();return}
+const i=d.i;if(i===undefined)return;const q=S.people[i],k=d.k;
+if(k=='free'){const w=+d.w;q.free=q.free.filter(x=>x!=w);if(t.checked)q.free.push(w)}
+else if(k=='no'){q.no=q.no.filter(x=>x!=d.c);if(t.checked)q.no.push(d.c)}
+else if(k=='fw')q.fw=t.checked;
+else if(k=='t'){q.t=t.value;q.fw=(t.value=='V');R();return}
+else q[k]=(k=='max'||k=='mr'||k=='min')?(+t.value||0):t.value;save()});
+if(CHEF){document.querySelectorAll('[data-t=chef],[data-t=vgl]').forEach(b=>b.remove());$('[data-t=mein]').textContent='Plan';if(S.tab=='chef'||S.tab=='vgl')S.tab='mein'}
+R();
+</script></body></html>
